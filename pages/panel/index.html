@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>大肥鱼的小屋</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(120% 120% at 50% 0%, #1b2434 0%, #0d1119 60%);
+      color: #e8eefc;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .card {
+      width: min(420px, 90vw); padding: 28px 30px; border-radius: 18px;
+      background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45); text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+    p { margin: 0 0 18px; font-size: 13px; line-height: 1.7; color: #9fb0c9; word-break: break-all; }
+    p.warn { color: #ffb86b; }
+    a {
+      display: inline-block; padding: 10px 20px; border-radius: 999px;
+      background: #4f8cff; color: #fff; text-decoration: none; font-size: 14px;
+    }
+    a:hover { background: #6a9dff; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>大肥鱼的小屋</h1>
+    <p id="tip">正在打开控制台…</p>
+    <a id="link" href="#">手动打开</a>
+  </main>
+  <script>
+    // 面板、接口、视频都在插件自己的服务里，这里只负责把浏览器带过去。
+    // 端口由插件启动时写进同目录的 port.json，改端口后不用改这个页面。
+    const FALLBACK_PORT = 47613;
+    function showTip(text, warn) {
+      const tip = document.getElementById("tip");
+      tip.textContent = text;
+      tip.className = warn ? "warn" : "";
+    }
+    function tryOpen(data) {
+      const external = String((data && data.external_url) || "").trim();
+      const actual = Number(data && data.port) || FALLBACK_PORT;
+      const target = external || `http://${location.hostname}:${actual}/`;
+      document.getElementById("link").href = target;
+      showTip(`正在打开 ${target}`, false);
+      // 先探一下端口能不能连上（跨源只能用 no-cors，只关心成功/失败）。
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      fetch(target, { mode: "no-cors", cache: "no-store", signal: controller.signal })
+        .then(() => {
+          clearTimeout(timer);
+          location.replace(target);
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          const extra = location.protocol === "https:"
+            ? " 当前页面是 https，浏览器也可能拦截到 http 的连接。"
+            : "";
+          showTip(
+            external
+              ? `连不上 ${target}。检查域名反代和隧道是否正常，或插件刚改完配置还没重载。`
+              : `连不上 ${target}。可能是端口 ${actual} 没有放行：` +
+                "云服务器在安全组放行入站 TCP，Windows 在防火墙添加对应入站规则；" +
+                `也可能插件刚改完端口还没重载。${extra}`,
+            true,
+          );
+        });
+    }
+    fetch("./port.json", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => tryOpen(data || {}))
+      .catch(() => tryOpen({}));
+  </script>
+</body>
+</html>

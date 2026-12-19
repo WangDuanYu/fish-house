@@ -1,0 +1,26 @@
+{
+    "admin_only": {
+        "description": "只反馈管理员的对话",
+        "type": "bool",
+        "default": false,
+        "hint": "开启后，非管理员的消息不会触发壁纸动作、回复延迟与动画；默认关闭，所有用户都可触发。"
+    },
+    "market_proxy": {
+        "description": "主题市场代理",
+        "type": "string",
+        "default": "http://127.0.0.1:7890",
+        "hint": "主题市场列表/下载/上传走的代理，默认本机 7890（FlClash/mihomo 混合端口）。留空直连；代理端口不通时自动回退直连。"
+    },
+    "panel_port": {
+        "description": "控制台端口",
+        "type": "int",
+        "default": 47613,
+        "hint": "插件自己的控制台/公共页服务端口，默认 47613。面板和公共链接都从这里打开，改完需要重载插件。⚠ 该端口必须对外开放：云服务器需在安全组放行入站 TCP 47613，Windows 需在防火墙添加入站规则，否则从 WebUI 点进插件页会提示端口未放行。"
+    },
+    "panel_external_url": {
+        "description": "控制台外部地址",
+        "type": "string",
+        "default": "",
+        "hint": "控制台经域名反代访问时填完整地址，如 https://house.muyu.love/；填了之后插件页跳转用这个地址，不再拼控制台端口。留空保持原逻辑（主机名+控制台端口）。"
+    }
+}

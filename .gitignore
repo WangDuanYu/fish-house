@@ -1,0 +1,29 @@
+﻿﻿﻿﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# AstrBot runtime data (never commit)
+data/
+config.json
+state.json
+backups/
+uploads/
+
+# Frontend build
+frontend/node_modules/
+frontend/dist/
+
+# 打包产物
+astrbot_plugin_fish_house-*.zip
+.trae-html-share-packages/
+
+# 运行时生成（插件启动时写入当前控制台端口）
+pages/panel/port.json
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
